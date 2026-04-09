@@ -1,0 +1,278 @@
+basePath: /
+definitions:
+  github_com_burakorkmez_react_go_tutorial_internal_domain.Document:
+    properties:
+      fileName:
+        type: string
+      id:
+        type: integer
+    type: object
+  github_com_burakorkmez_react_go_tutorial_internal_domain.Employee:
+    properties:
+      department:
+        type: string
+      documents:
+        items:
+          $ref: '#/definitions/github_com_burakorkmez_react_go_tutorial_internal_domain.Document'
+        type: array
+      email:
+        type: string
+      id:
+        type: integer
+      isActive:
+        type: boolean
+      name:
+        type: string
+    type: object
+  internal_delivery_http.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    type: object
+  internal_delivery_http.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      username:
+        type: string
+    type: object
+host: 192.168.0.230:3000
+info:
+  contact: {}
+  description: Employee CRUD + File Upload API
+  title: Employee API
+  version: "1.0"
+paths:
+  /download/{filename}:
+    get:
+      description: Download file
+      parameters:
+      - description: File name
+        in: path
+        name: filename
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: Download File
+      tags:
+      - Files
+  /employees:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/github_com_burakorkmez_react_go_tutorial_internal_domain.Employee'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Get Employees
+      tags:
+      - Employees
+    post:
+      consumes:
+      - application/json
+      description: Create employee
+      parameters:
+      - description: Employee
+        in: body
+        name: employee
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_burakorkmez_react_go_tutorial_internal_domain.Employee'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Create Employee
+      tags:
+      - Employees
+  /employees/{id}:
+    delete:
+      description: Soft delete employee
+      parameters:
+      - description: Employee ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Delete Employee
+      tags:
+      - Employees
+    put:
+      consumes:
+      - application/json
+      description: Update employee
+      parameters:
+      - description: Employee ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Employee Data
+        in: body
+        name: employee
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_burakorkmez_react_go_tutorial_internal_domain.Employee'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Update Employee
+      tags:
+      - Employees
+  /employees/xml:
+    get:
+      description: Get Employees in XML format
+      produces:
+      - text/xml
+      - text/xml
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: string
+      security:
+      - BearerAuth: []
+      summary: Get Employees XML
+      tags:
+      - Employees
+      - Employees
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Login and get JWT token
+      parameters:
+      - description: Login
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_http.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login user
+      tags:
+      - Auth
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Create new user
+      parameters:
+      - description: Register
+        in: body
+        name: register
+        required: true
+        schema:
+          $ref: '#/definitions/internal_delivery_http.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Register user
+      tags:
+      - Auth
+  /upload:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Upload file
+      parameters:
+      - description: Upload File
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Upload File
+      tags:
+      - Files
+  /view/{filename}:
+    get:
+      description: View file
+      parameters:
+      - description: File name
+        in: path
+        name: filename
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+      security:
+      - BearerAuth: []
+      summary: View File
+      tags:
+      - Files
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
